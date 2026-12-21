@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S J Shipon Boi Pathok — Audio Book Player</title>
+  <meta name="theme-color" content="#004d4d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="S J Shipon Boi Pathok">
+
+  <!-- অ্যাপ ও ব্রাউজার আইকন -->
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <style>
+    :root {
+      --primary: #004d4d;
+      --primary-light: #006666;
+      --gold: #f5b041;
+      --gold-dark: #e59866;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1c2833;
+      --muted: #566573;
+      --border: #d5dbdb;
+    }
+
+    body.dark {
+      --bg: #0b1616;
+      --card: #122424;
+      --text: #f0f4f4;
+      --muted: #a3b8b8;
+      --border: #1e3b3b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 100px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      background: #003838;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .file-label {
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-label input {
+      display: none;
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .control-group select,
+    .control-group input[type="range"] {
+      width: 100%;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 100px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #1c2833;
+    }
+
+    .btn-pause {
+      background: var(--primary-light);
+      color: #fff;
+    }
+
+    .btn-stop {
+      background: #c0392b;
+      color: #fff;
+    }
+
+    .btn-clear {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #95a5a6;
+    }
+
+    .dot.playing {
+      background: #2ecc71;
+      box-shadow: 0 0 8px #2ecc71;
+    }
+
+    .dot.paused {
+      background: var(--gold);
+    }
+
+    /* ভাসমান বাটন (Draggable Floating Bubble) */
+    #floatingBubble {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      z-index: 9999;
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    #floatingBubble:active {
+      cursor: grabbing;
+    }
+
+    #floatingBubble.playing {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(245, 176, 65, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(245, 176, 65, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 176, 65, 0); }
+    }
+
+    #floatingBubble img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* মিনি প্লেয়ার পপআপ */
+    #miniPlayer {
+      position: fixed;
+      bottom: 98px;
+      right: 24px;
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 9998;
+      width: 220px;
+    }
+
+    #miniPlayer.open {
+      display: flex;
+    }
+
+    #miniPlayer .mini-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    body.dark #miniPlayer .mini-title {
+      color: var(--gold);
+    }
+
+    #miniPlayer .mini-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    #miniPlayer button {
+      flex: 1;
+      padding: 6px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="icon.png" alt="S J Shipon Boi Pathok Logo">
+        <div>
+          <h1>S J Shipon Boi Pathok</h1>
+          <p>Audio Book Player (Bengali & English)</p>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeToggle">Dark Mode</button>
+    </header>
+
+    <div class="content">
+      <div class="toolbar">
+        <label class="file-label">
+          📄 Upload .txt File
+          <input type="file" id="fileInput" accept=".txt">
+        </label>
+        <div class="stats" id="textStats">Words: 0 | Characters: 0</div>
+      </div>
+
+      <textarea id="bookText" placeholder="Paste your book or any text here...">আসসালামু আলাইকুম! "S J Shipon Boi Pathok" অ্যাপে আপনাকে স্বাগতম। এই অ্যাপটির মাধ্যমে আপনি যেকোনো বাংলা বা ইংরেজি বইয়ের লেখা পেস্ট করে অথবা .txt ফাইল আপলোড করে সহজেই পড়ে শোনাতে পারবেন। নিচের ডান কোণায় থাকা ভাসমান লোগোটি আঙুল দিয়ে স্ক্রিনের যেকোনো জায়গায় সরিয়ে নিতে পারবেন এবং ট্যাপ করলে মিনি-প্লেয়ার চালু হবে।</textarea>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="voiceSelect">Select Voice:</label>
+          <select id="voiceSelect"></select>
+        </div>
+        <div class="control-group">
+          <label for="rateRange">Speed: <span id="rateVal">1.0x</span></label>
+          <input type="range" id="rateRange" min="0.5" max="2" step="0.1" value="1">
+        </div>
+        <div class="control-group">
+          <label for="pitchRange">Pitch: <span id="pitchVal">1.0</span></label>
+          <input type="range" id="pitchRange" min="0.5" max="2" step="0.1" value="1">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-play" id="playBtn">▶ Play</button>
+        <button class="btn btn-pause" id="pauseBtn">⏸ Pause</button>
+        <button class="btn btn-stop" id="stopBtn">⏹ Stop</button>
+        <button class="btn btn-clear" id="clearBtn">🗑 Clear</button>
+      </div>
+
+      <div class="status-bar">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- মিনি প্লেয়ার পপআপ -->
+  <div id="miniPlayer">
+    <div class="mini-title">S J Shipon Boi Pathok</div>
+    <div class="mini-btns">
+      <button style="background:#f5b041;color:#1c2833;" onclick="startReading()">▶</button>
+      <button style="background:#006666;color:#fff;" onclick="pauseResume()">⏸</button>
+      <button style="background:#c0392b;color:#fff;" onclick="stopReading()">⏹</button>
+    </div>
+  </div>
+
+  <!-- ভাসমান বাটন (Draggable Floating Bubble) -->
+  <div id="floatingBubble" title="Drag or tap">
+    <img src="icon.png" alt="S J Shipon Boi Pathok">
+  </div>
+
+  <script>
+    const synth = window.speechSynthesis;
+    const bookText = document.getElementById('bookText');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const rateRange = document.getElementById('rateRange');
+    const pitchRange = document.getElementById('pitchRange');
+    const rateVal = document.getElementById('rateVal');
+    const pitchVal = document.getElementById('pitchVal');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const textStats = document.getElementById('textStats');
+    const floatingBubble = document.getElementById('floatingBubble');
+    const miniPlayer = document.getElementById('miniPlayer');
+    const themeToggle = document.getElementById('themeToggle');
+
+    let voices = [];
+    let currentUtterance = null;
+
+    function updateStats() {
+      const txt = bookText.value.trim();
+      const words = txt ? txt.split(/\s+/).length : 0;
+      textStats.textContent = `Words: ${words} | Characters: ${bookText.value.length}`;
+    }
+    bookText.addEventListener('input', updateStats);
+    updateStats();
+
+    function populateVoices() {
+      voices = synth.getVoices();
+      voiceSelect.innerHTML = '';
+      if (!voices.length) {
+        const opt = document.createElement('option');
+        opt.textContent = 'Default Voice';
+        voiceSelect.appendChild(opt);
+        return;
+      }
+
+      let bengaliIndex = -1;
+      voices.forEach((voice, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        if (voice.lang.toLowerCase().includes('bn') && bengaliIndex === -1) {
+          bengaliIndex = i;
+        }
+        voiceSelect.appendChild(opt);
+      });
+      if (bengaliIndex !== -1) voiceSelect.value = bengaliIndex;
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    rateRange.addEventListener('input', () => rateVal.textContent = rateRange.value + 'x');
+    pitchRange.addEventListener('input', () => pitchVal.textContent = pitchRange.value);
+
+    function setStatus(state, msg) {
+      statusDot.className = 'dot ' + state;
+      statusText.textContent = msg;
+      floatingBubble.classList.toggle('playing', state === 'playing');
+    }
+
+    function startReading() {
+      if (synth.paused && synth.speaking) {
+        synth.resume();
+        setStatus('playing', 'Playing...');
+        return;
+      }
+      const text = bookText.value.trim();
+      if (!text) {
+        alert('Please enter some text or upload a file.');
+        return;
+      }
+      synth.cancel();
+      currentUtterance = new SpeechSynthesisUtterance(text);
+      const selectedVoice = voices[voiceSelect.value];
+      if (selectedVoice) currentUtterance.voice = selectedVoice;
+      currentUtterance.rate = parseFloat(rateRange.value);
+      currentUtterance.pitch = parseFloat(pitchRange.value);
+
+      currentUtterance.onstart = () => setStatus('playing', 'Playing...');
+      currentUtterance.onpause = () => setStatus('paused', 'Paused');
+      currentUtterance.onresume = () => setStatus('playing', 'Playing...');
+      currentUtterance.onend = () => setStatus('', 'Finished');
+      currentUtterance.onerror = () => setStatus('', 'Error occurred, try again');
+
+      synth.speak(currentUtterance);
+    }
+
+    function pauseResume() {
+      if (!synth.speaking) return;
+      if (synth.paused) {
+        synth.resume();
+        setStatus('playing', 'Playing...');
+      } else {
+        synth.pause();
+        setStatus('paused', 'Paused');
+      }
+    }
+
+    function stopReading() {
+      synth.cancel();
+      setStatus('', 'Stopped');
+    }
+
+    document.getElementById('playBtn').addEventListener('click', startReading);
+    document.getElementById('pauseBtn').addEventListener('click', pauseResume);
+    document.getElementById('stopBtn').addEventListener('click', stopReading);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      stopReading();
+      bookText.value = '';
+      updateStats();
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        bookText.value = ev.target.result;
+        updateStats();
+        setStatus('', `Loaded: ${file.name}`);
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      themeToggle.textContent = document.body.classList.contains('dark') ? 'Light Mode' : 'Dark Mode';
+    });
+
+    // ভাসমান বাটন ড্র্যাগ ও ট্যাপ লজিক
+    let isDragging = false;
+    let moved = false;
+    let offsetX = 0, offsetY = 0;
+
+    function dragStart(clientX, clientY) {
+      isDragging = true;
+      moved = false;
+      const rect = floatingBubble.getBoundingClientRect();
+      offsetX = clientX - rect.left;
+      offsetY = clientY - rect.top;
+    }
+
+    function dragMove(clientX, clientY) {
+      if (!isDragging) return;
+      moved = true;
+      let x = clientX - offsetX;
+      let y = clientY - offsetY;
+      x = Math.max(8, Math.min(window.innerWidth - 72, x));
+      y = Math.max(8, Math.min(window.innerHeight - 72, y));
+      floatingBubble.style.left = x + 'px';
+      floatingBubble.style.top = y + 'px';
+      floatingBubble.style.right = 'auto';
+      floatingBubble.style.bottom = 'auto';
+    }
+
+    function dragEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      if (!moved) {
+        miniPlayer.classList.toggle('open');
+      }
+    }
+
+    floatingBubble.addEventListener('mousedown', (e) => dragStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => dragMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', dragEnd);
+
+    floatingBubble.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      dragStart(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      const t = e.touches[0];
+      dragMove(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', dragEnd);
+  </script>
+</body>
+</html>
